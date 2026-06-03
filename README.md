@@ -41,7 +41,7 @@ The tool requires at least Python 3.9.
 
 ### AUR
 
-For Arch and its derivates, `gitlab-artifact-cleanup` is also available in the
+For Arch and its derivatives, `gitlab-artifact-cleanup` is also available in the
 [AUR](https://aur.archlinux.org/packages/gitlab-artifact-cleanup/) and can be installed with any AUR helper, for example
 `yay`:
 
@@ -53,24 +53,25 @@ yay -S gitlab-artifact-cleanup
 
 ### Command line tool
 
-Run
+To create an initial configuration file at `~/.gitlab-artifact-cleanuprc` run:
 
 ```bash
 gitlab-artifact-cleanup --write-default-config
 ```
 
-to create an initial configuration file at `~/.gitlab-artifact-cleanuprc`. Then, open the web page of your GitLab
-instance and navigate to *User Settings* -> *Access Tokens*. Create a new token with the `api` scope and copy its
-contents into the newly created configuration file (`access_token`) and set the `url` of your GitLab server if you are
-not using `gitlab.com`.
+Then, open the web page of your GitLab instance and navigate to *Preferences* » *User settings* » *Personal access
+tokens*. Create a new token with the `api` scope and copy its contents into the newly created configuration file
+(`access_token`) and set the `url` of your GitLab server if you are not using `gitlab.com`.
 
-Now, run
+> [!IMPORTANT]
+> If you don't have a *Maintainer* role or higher for the target project, you will be able to run the script in
+> `--dry-run` mode only.
+
+Now, to scan a given project for artifacts to be deleted run:
 
 ```bash
 gitlab-artifact-cleanup [project_name]
 ```
-
-to scan a given project for artifacts to be deleted.
 
 By default, the tool shows a list of artifacts older than 7 days and not associated to any branch or tag. These default
 values can be adjusted on the command line or in the configuration file (run with `--help` to get list of all options
