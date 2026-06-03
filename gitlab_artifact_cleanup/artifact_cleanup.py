@@ -6,7 +6,7 @@ from typing import Iterable, Optional, Union
 
 from gitlab import Gitlab as _Gitlab
 from gitlab.const import AccessLevel
-from gitlab.exceptions import GitlabGetError
+from gitlab.exceptions import GitlabGetError, GitlabJobEraseError
 from gitlab.v4.objects import ProjectJob as GitlabProjectJob
 
 from .util import human_size
@@ -129,27 +129,34 @@ class Gitlab:
 
                 if delete_logs:
                     if not self._dry_run:
-                        job.erase()
-                        logger.info(
-                            "Deleted artifacts and log of "
-                            + job_description(job, job_created_at_localtime, artifacts_size, job_branch, job_tag)
+                        try:
+                            job.erase()
+                        except GitlabJobEraseError as e:
+                            logger.warning(
+                                "Cannot erase artifacts and log of %s: %s",
+                                job_description(job, job_created_at_localtime, artifacts_size, job_branch, job_tag),
+                                e.error_message)
+                        else:
+                            logger.info(
+                                "Deleted artifacts and log of %s",
+                                job_description(job, job_created_at_localtime, artifacts_size, job_branch, job_tag)
                         )
                     else:
                         logger.info(
-                            "Would delete artifacts and log of "
-                            + job_description(job, job_created_at_localtime, artifacts_size, job_branch, job_tag)
+                            "Would delete artifacts and log of %s",
+                            job_description(job, job_created_at_localtime, artifacts_size, job_branch, job_tag)
                         )
                 else:
                     if not self._dry_run:
                         job.delete_artifacts()
                         logger.info(
-                            "Deleted artifacts of "
-                            + job_description(job, job_created_at_localtime, artifacts_size, job_branch, job_tag)
+                            "Deleted artifacts of %s",
+                            job_description(job, job_created_at_localtime, artifacts_size, job_branch, job_tag)
                         )
                     else:
                         logger.info(
-                            "Would delete artifacts of "
-                            + job_description(job, job_created_at_localtime, artifacts_size, job_branch, job_tag)
+                            "Would delete artifacts of %s",
+                            job_description(job, job_created_at_localtime, artifacts_size, job_branch, job_tag)
                         )
             if cleaned_job_count_project > 0:
                 logger.info(
